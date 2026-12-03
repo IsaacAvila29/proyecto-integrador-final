@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Búsqueda por interpolación
 
-## Getting Started
+Proyecto integrador final: una aplicación en Next.js para buscar usuarios por id con **búsqueda por
+interpolación** y medir cómo cambia su rendimiento según la distribución de los datos.
 
-First, run the development server:
+## Qué hace
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Buscar un usuario** por id en una lista de 10,000 usuarios. Hay dos listas, en pestañas: una con
+  ids secuenciales y otra con ids no secuenciales. La app muestra en qué posición está el usuario y
+  cuántas estimaciones necesitó el algoritmo.
+- **Ver la lista** completa de la pestaña activa en una ventana (la tabla solo se genera mientras
+  está abierta).
+- **Medir el rendimiento** con listas de 1,000, 10,000 y 100,000 elementos, comparando ids
+  repartidos de forma pareja contra ids que crecen de forma exponencial: promedio de estimaciones y
+  microsegundos por búsqueda.
+
+## El algoritmo
+
+La búsqueda por interpolación es una variante de la búsqueda binaria. En lugar de mirar siempre el
+centro, estima dónde debería estar el objetivo según qué tan cerca está de cada extremo:
+
+```
+posición = bajo + (objetivo − lista[bajo]) · (alto − bajo) / (lista[alto] − lista[bajo])
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Con datos repartidos de forma pareja encuentra el elemento en O(log log n) estimaciones en promedio;
+con datos muy desiguales puede degradarse hasta O(n). La lista debe estar ordenada.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+La implementación está en [`lib/busqueda.ts`](lib/busqueda.ts) y la interfaz y las mediciones en
+[`app/page.tsx`](app/page.tsx).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Correrlo
 
-## Learn More
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm test        # pruebas del algoritmo
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Estructura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/page.tsx                        interfaz, búsqueda y mediciones
+lib/busqueda.ts                     búsqueda por interpolación
+lib/busqueda.test.mjs               pruebas (node --test)
+data/usuarios.json                  10,000 usuarios con ids secuenciales
+data/usuarios-no-secuenciales.json  10,000 usuarios con ids no secuenciales
+```
